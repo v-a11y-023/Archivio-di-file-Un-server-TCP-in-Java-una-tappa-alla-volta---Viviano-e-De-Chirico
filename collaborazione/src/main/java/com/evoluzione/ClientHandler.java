@@ -22,12 +22,16 @@ public class ClientHandler extends Thread {
             String richiesta = in.readLine();
             String[] parti = richiesta.trim().split("\\s+");
             if (parti.length > 2) {
-                    out.println("ERR NOTFOUND");
+                    out.println("ERR SYNTAX");
                     out.println();
-            } else {
+            } else if(parti.length <2) {
+                out.println("ERR SYNTAX");
+                 out.println();
+            } else{
+
 
             if (parti[0].equals("LEGGI")) {
-                if(parti[0].equals("")){
+                if(parti[1].equals(null) || parti[1].equals("LEGGI") ){
                     out.println("ERR SYNTAX");
                     out.println();
                 } else if (!parti[0].equals("LEGGI")){
@@ -59,10 +63,12 @@ public class ClientHandler extends Thread {
                 }
 
             }
-
             }
-        } catch (IOException e) {
-            System.err.println("Errore nella comunicazione con il client: " + e.getMessage());
+
+            }catch (IOException e) {
+                System.err.println("Errore nella comunicazione con il client: " + e.getMessage());
         }
+
     }
 }
+
