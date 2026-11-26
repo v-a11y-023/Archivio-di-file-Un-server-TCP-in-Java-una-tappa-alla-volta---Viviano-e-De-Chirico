@@ -1,6 +1,8 @@
 package com.evoluzione;
 
 public class Main {
-    ServerArchivio s = new ServerArchivio();
-    s.avviami();
+    public static void main(String[] args) {
+        ServerArchivio s = new ServerArchivio();
+        s.avviami();
+    }
 }
