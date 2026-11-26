@@ -21,7 +21,7 @@ public class ClientHandler extends Thread {
         try (socket; in; out) {
             String richiesta = in.readLine();
             String[] parti = richiesta.trim().split("\\s+");
-            if (parti.length >= 2) {
+            if (parti.length > 2) {
                     out.println("ERR NOTFOUND");
                     out.println();
             } else {
