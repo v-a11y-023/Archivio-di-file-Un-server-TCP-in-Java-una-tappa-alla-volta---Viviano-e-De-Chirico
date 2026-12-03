@@ -54,20 +54,23 @@ private void inviaRisposta(int codice, String frase, String tipo, String contenu
         try (socket; in; out) {
             String richiesta = in.readLine();
             String[] parti = richiesta.trim().split("\\s+");
-            if (parti.length > 2) {
+            if (parti.length > 3) {
                 inviaRisposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non supportata");
                 out.println();
-            } else if (parti.length < 2) {
+            } else if (parti.length < 3) {
                 inviaRisposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non supportata");
                 out.println();
             }
             
             // Accetta solo lettere, numeri, _ e - seguiti da .txt (es. "prova.txt",
             // "doc_1.txt")
-            else if (parti[1].contains(".") || parti[1].contains(" ")) {
+            else if (parti[1].contains(".") || parti[1].contains(" ")|| !parti[1].startsWith("/") || !parti[2].startsWith("ARCH/")) {
                 inviaRisposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non supportata");
                 out.println();
                 return;
+            }
+            else if (!parti[2].endsWith("1.0")){
+                inviaRisposta(505, "Version Not Supported", "text/plain; charset=utf-8", "Versione non supportata");
             }
 
             else {
