@@ -32,7 +32,7 @@ public class ClientHandler extends Thread {
             }
             // Accetta solo lettere, numeri, _ e - seguiti da .txt (es. "prova.txt",
             // "doc_1.txt")
-            else if (parti[1].matches("\\S+\\.")) {
+            else if (parti[1].contains(".") || parti[1].contains(" ") ) {
                 out.println("ERR SYNTAX");
                 out.println();
                 return;
@@ -52,9 +52,10 @@ public class ClientHandler extends Thread {
                     
                     for (int i = 0; i < 3; i++) {
                         count = count+1;
-                        nomeFile = nomeFile + AllowedExt[i];
+                        String NF;
+                        NF = nomeFile + AllowedExt[i];
                         File cartella = new File("collaborazione/src/documenti");
-                        File file = new File(cartella, nomeFile);
+                        File file = new File(cartella, NF);
                         System.out.println(file.getAbsolutePath());
                         boolean presente = file.isFile();
                         if (presente == true) {
@@ -62,12 +63,14 @@ public class ClientHandler extends Thread {
                             try (BufferedReader lettoreFile = new BufferedReader(
                                     new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
                                 out.println("OK FILE");
+                                out.println("TYPE " + AllowedExt[i]);
                                 out.println();
 
                                 String riga;
                                 while ((riga = lettoreFile.readLine()) != null) {
                                     out.println(riga);
                                 }
+                                return;
 
                             } catch (IOException e) {
                                 out.println("ERR READ"); // File presente, ma impossibile da aprire in lettura
