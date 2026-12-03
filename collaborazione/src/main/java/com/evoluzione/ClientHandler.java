@@ -3,6 +3,7 @@ package com.evoluzione;
 import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 public class ClientHandler extends Thread {
     private final Socket socket;
@@ -57,25 +58,25 @@ public class ClientHandler extends Thread {
                     for (int i = 0; i < 3; i++) {
                         count = count + 1;
                         String NF;
-                        //adattato a richiesta della tappa 3 
-                        NF = nomeFile +"." + AllowedExt[i][0];
+                        // adattato a richiesta della tappa 3
+                        NF = nomeFile + "." + AllowedExt[i][0];
                         System.out.println(NF);
                         File cartella = new File("collaborazione/src/documenti");
                         File file = new File(cartella, NF);
                         System.out.println(file.getAbsolutePath());
                         boolean presente = file.isFile();
                         if (presente == true) {
+                            byte[] dati = Files.readAllBytes(file.toPath());
+                            String contenuto = new String(dati, StandardCharsets.UTF_8);
                             count = 0;
                             try (BufferedReader lettoreFile = new BufferedReader(
                                     new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+                                // stampa per punto 4
                                 out.println("OK FILE");
                                 out.println("Content-Type: " + AllowedExt[i][1]);
+                                out.println("Content-Length: " + dati.length);
                                 out.println();
-
-                                String riga;
-                                while ((riga = lettoreFile.readLine()) != null) {
-                                    out.println(riga);
-                                }
+                                out.print(contenuto);
                                 return;
 
                             } catch (IOException e) {
