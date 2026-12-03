@@ -19,7 +19,12 @@ public class ClientHandler extends Thread {
 
     @Override
     public void run() {
-        String[] AllowedExt = { ".txt", ".md", ".csv" };
+        // rimpiazzo con il punto 3
+        String[][] AllowedExt = {
+                { "txt", "text/plain; charset=utf-8" },
+                { "md", "text/markdown; charset=utf-8" },
+                { "csv", "text/csv; charset=utf-8" },
+        };
         try (socket; in; out) {
             String richiesta = in.readLine();
             String[] parti = richiesta.trim().split("\\s+");
@@ -32,28 +37,29 @@ public class ClientHandler extends Thread {
             }
             // Accetta solo lettere, numeri, _ e - seguiti da .txt (es. "prova.txt",
             // "doc_1.txt")
-            else if (parti[1].contains(".") || parti[1].contains(" ") ) {
+            else if (parti[1].contains(".") || parti[1].contains(" ")) {
                 out.println("ERR SYNTAX");
                 out.println();
                 return;
             }
 
             else {
-                
 
                 if (parti[0].equals("LEGGI")) {
                     if (parti[1].equals(null) || parti[1].equals("LEGGI")) {
                         out.println("ERR SYNTAX");
                         out.println();
                     }
-                   
+
                     String nomeFile = parti[1];
-                    int count=0;
-                    
+                    int count = 0;
+
                     for (int i = 0; i < 3; i++) {
-                        count = count+1;
+                        count = count + 1;
                         String NF;
-                        NF = nomeFile + AllowedExt[i];
+                        //adattato a richiesta della tappa 3 
+                        NF = nomeFile +"." + AllowedExt[i][0];
+                        System.out.println(NF);
                         File cartella = new File("collaborazione/src/documenti");
                         File file = new File(cartella, NF);
                         System.out.println(file.getAbsolutePath());
@@ -63,7 +69,7 @@ public class ClientHandler extends Thread {
                             try (BufferedReader lettoreFile = new BufferedReader(
                                     new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
                                 out.println("OK FILE");
-                                out.println("TYPE " + AllowedExt[i]);
+                                out.println("Content-Type: " + AllowedExt[i][1]);
                                 out.println();
 
                                 String riga;
@@ -78,12 +84,12 @@ public class ClientHandler extends Thread {
                             }
 
                         } else {
-                            if(count == 3){
+                            if (count == 3) {
                                 out.println("ERR NOTFOUND");
-                            out.println();
-                            count = 0;
+                                out.println();
+                                count = 0;
                             }
-                            
+
                         }
                     }
 
