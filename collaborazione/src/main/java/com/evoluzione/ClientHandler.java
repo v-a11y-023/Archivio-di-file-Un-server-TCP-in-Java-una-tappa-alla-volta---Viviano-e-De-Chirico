@@ -15,9 +15,11 @@ public class ClientHandler extends Thread {
         this.out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
 
     }
+    // Inizio punto 2
 
     @Override
     public void run() {
+        String[] AllowedExt = { ".txt", ".md", ".csv" };
         try (socket; in; out) {
             String richiesta = in.readLine();
             String[] parti = richiesta.trim().split("\\s+");
@@ -30,45 +32,59 @@ public class ClientHandler extends Thread {
             }
             // Accetta solo lettere, numeri, _ e - seguiti da .txt (es. "prova.txt",
             // "doc_1.txt")
-            else if (!parti[1].matches("[a-zA-Z0-9_-]+\\.txt")) {
+            else if (parti[1].matches("\\S+\\.")) {
                 out.println("ERR SYNTAX");
                 out.println();
                 return;
             }
 
             else {
+                
 
                 if (parti[0].equals("LEGGI")) {
                     if (parti[1].equals(null) || parti[1].equals("LEGGI")) {
                         out.println("ERR SYNTAX");
                         out.println();
                     }
+                   
                     String nomeFile = parti[1];
-                    File cartella = new File("collaborazione/src/documenti");
-                    File file = new File(cartella, nomeFile);
-                    System.out.println(file.getAbsolutePath());
-                    boolean presente = file.isFile();
-                    if (presente == true) {
-                        try (BufferedReader lettoreFile = new BufferedReader(
-                                new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
-                            out.println("OK FILE");
-                            out.println();
+                    int count=0;
+                    
+                    for (int i = 0; i < 3; i++) {
+                        count = count+1;
+                        nomeFile = nomeFile + AllowedExt[i];
+                        File cartella = new File("collaborazione/src/documenti");
+                        File file = new File(cartella, nomeFile);
+                        System.out.println(file.getAbsolutePath());
+                        boolean presente = file.isFile();
+                        if (presente == true) {
+                            count = 0;
+                            try (BufferedReader lettoreFile = new BufferedReader(
+                                    new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+                                out.println("OK FILE");
+                                out.println();
 
-                            String riga;
-                            while ((riga = lettoreFile.readLine()) != null) {
-                                out.println(riga);
+                                String riga;
+                                while ((riga = lettoreFile.readLine()) != null) {
+                                    out.println(riga);
+                                }
+
+                            } catch (IOException e) {
+                                out.println("ERR READ"); // File presente, ma impossibile da aprire in lettura
+                                out.println();
                             }
 
-                        } catch (IOException e) {
-                            out.println("ERR READ"); // File presente, ma impossibile da aprire in lettura
+                        } else {
+                            if(count == 3){
+                                out.println("ERR NOTFOUND");
                             out.println();
+                            count = 0;
+                            }
+                            
                         }
-                    } else {
-                        out.println("ERR NOTFOUND"); // Nome valido, ma file assente o percorso che non indica un file
-                        out.println();
                     }
 
-                }else{
+                } else {
                     out.println("ERR UNKNOWNCMD");
                     out.println();
                 }
