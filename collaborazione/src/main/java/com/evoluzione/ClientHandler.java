@@ -15,8 +15,33 @@ public class ClientHandler extends Thread {
         this.in = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
         this.out = new PrintWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8), true);
 
+    
+    
+    
+    
     }
+
+
+//metodo per punto 5 per non stare a stampare la risposta ogni volta
+
+private void inviaRisposta(int codice, String frase, String tipo, String contenuto) {
+    // Calcola la lunghezza esatta in byte (fondamentale se ci sono lettere accentate!)
+    byte[] byteContenuto = contenuto.getBytes(StandardCharsets.UTF_8);
+
+    out.println(codice + " " + frase);
+    out.println("Content-Type: " + tipo);
+    out.println("Content-Length: " + byteContenuto.length);
+    out.println(); // Riga vuota che separa intestazioni e corpo
+    out.print(contenuto);
+    out.flush(); // Assicura che i dati vengano inviati subito
+}
+
+
+
     // Inizio punto 2
+
+
+
 
     @Override
     public void run() {
@@ -30,16 +55,17 @@ public class ClientHandler extends Thread {
             String richiesta = in.readLine();
             String[] parti = richiesta.trim().split("\\s+");
             if (parti.length > 2) {
-                out.println("ERR SYNTAX");
+                inviaRisposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non supportata");
                 out.println();
             } else if (parti.length < 2) {
-                out.println("ERR SYNTAX");
+                inviaRisposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non supportata");
                 out.println();
             }
+            
             // Accetta solo lettere, numeri, _ e - seguiti da .txt (es. "prova.txt",
             // "doc_1.txt")
             else if (parti[1].contains(".") || parti[1].contains(" ")) {
-                out.println("ERR SYNTAX");
+                inviaRisposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non supportata");
                 out.println();
                 return;
             }
@@ -48,8 +74,7 @@ public class ClientHandler extends Thread {
 
                 if (parti[0].equals("LEGGI")) {
                     if (parti[1].equals(null) || parti[1].equals("LEGGI")) {
-                        out.println("ERR SYNTAX");
-                        out.println();
+                        inviaRisposta(400, "Bad Request", "text/plain; charset=utf-8", "Richiesta non supportata");
                     }
 
                     String nomeFile = parti[1];
@@ -72,7 +97,7 @@ public class ClientHandler extends Thread {
                             try (BufferedReader lettoreFile = new BufferedReader(
                                     new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
                                 // stampa per punto 4
-                                out.println("OK FILE");
+                                out.println("200 OK ");
                                 out.println("Content-Type: " + AllowedExt[i][1]);
                                 out.println("Content-Length: " + dati.length);
                                 out.println();
@@ -80,14 +105,12 @@ public class ClientHandler extends Thread {
                                 return;
 
                             } catch (IOException e) {
-                                out.println("ERR READ"); // File presente, ma impossibile da aprire in lettura
-                                out.println();
+                                inviaRisposta(500, "Internal Server Error", "text/plain; charset=utf-8", "Problema del sv");
                             }
 
                         } else {
                             if (count == 3) {
-                                out.println("ERR NOTFOUND");
-                                out.println();
+                                 inviaRisposta(404, "Not Found", "text/plain; charset=utf-8", "File \"" + nomeFile + "\" non trovato.");
                                 count = 0;
                             }
 
@@ -95,8 +118,7 @@ public class ClientHandler extends Thread {
                     }
 
                 } else {
-                    out.println("ERR UNKNOWNCMD");
-                    out.println();
+                    inviaRisposta(501, "Not Implemented", "text/plain; charset=utf-8", "Comando \"" + parti[0] + "\" non supportato.");
                 }
             }
 
